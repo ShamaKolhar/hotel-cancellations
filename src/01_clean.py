@@ -41,8 +41,11 @@ negative_adr = data["adr"] < 0
 # Extreme ADR: one booking at 5400, over 10 times the next highest (510), likely a typo
 extreme_adr = data["adr"] > 1000
 
+# Undefined segment/channel: missing label, too few rows (5) to analyse
+undefined_channel = (data["market_segment"] == "Undefined") | (data["distribution_channel"] == "Undefined")
+
 # Keep only rows that fail none of the checks
-data = data[~(zero_guests | zero_nights | negative_adr | extreme_adr)]
+data = data[~(zero_guests | zero_nights | negative_adr | extreme_adr | undefined_channel)]
 
 # --- New columns ---
 
