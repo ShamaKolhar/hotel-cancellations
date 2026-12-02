@@ -1,0 +1,46 @@
+// Total number of bookings
+Bookings = COUNTROWS ( hotel_bookings_clean )
+
+// Bookings that were cancelled (includes no-shows)
+Cancellations =
+CALCULATE ( [Bookings], hotel_bookings_clean[is_canceled] = 1 )
+
+// Share of bookings cancelled
+Cancellation Rate = DIVIDE ( [Cancellations], [Bookings] )
+
+// Revenue from cancelled bookings (adr x total nights)
+Revenue Lost =
+CALCULATE (
+    SUM ( hotel_bookings_clean[booking_revenue] ),
+    hotel_bookings_clean[is_canceled] = 1
+)
+
+// Share of all booked revenue lost to cancellations
+% Revenue Lost =
+DIVIDE ( [Revenue Lost], SUM ( hotel_bookings_clean[booking_revenue] ) )
+
+
+// ---------------------------------------------------------------------
+// CALCULATED COLUMNS
+// ---------------------------------------------------------------------
+
+// Sort key so lead-time bands display in time order, not alphabetically
+// (lead_time_band is set to "Sort by column" = Lead Time Order)
+Lead Time Order =
+SWITCH (
+    hotel_bookings_clean[lead_time_band],
+    "0-7 days", 1,
+    "8-30 days", 2,
+    "31-90 days", 3,
+    "91-180 days", 4,
+    "181-365 days", 5,
+    "365+ days", 6
+)
+
+// First day of the arrival month, for the monthly trend line
+Arrival Month =
+DATE (
+    YEAR ( hotel_bookings_clean[arrival_date] ),
+    MONTH ( hotel_bookings_clean[arrival_date] ),
+    1
+)
